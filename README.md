@@ -1,4 +1,4 @@
-# Adapt vs. Erase with a simulator answer key
+# How can we improve EEGNet? Cross-Subject Motor Imagery Decoding: Person Adaptation, Person Erasure, and Mirror Symmetry
 
 CS230 final project: cross-subject decoding of left- against right-hand motor imagery from EEG (OpenBMI, with a
 held-out test on Dreyer2023).
@@ -18,7 +18,7 @@ whitened with their own unlabelled trials. ★ marks our novel network. Gains ar
 | Adapt v2 ¹ | – | 74.9 (+0.3) |
 | Erase ¹ | – | 73.8 (−0.75) |
 | Adapt v3 | 74.1 (+2.7) | 77.2 (+0.2) |
-| ★ **Mirror-twin EEGNet** | **75.0 (+3.6)** | **78.1 (+1.15)** |
+| ★ **Mirror-twin** | **75.0 (+3.6)** | **78.1 (+1.15)** |
 
 ¹ Aligned with the first 20 trials only; EEGNet on that input scores 74.5.
 
@@ -28,7 +28,7 @@ whitened with their own unlabelled trials. ★ marks our novel network. Gains ar
 |---|---|---|
 | EEGNet (baseline) | 64.6 | 68.9 |
 | Adapt v3 | 67.2 (+2.6) | 69.6 (+0.7) |
-| ★ **Mirror-twin EEGNet** | 66.7 (+2.0) | **69.9 (+1.0)** |
+| ★ **Mirror-twin** | 66.7 (+2.0) | **69.9 (+1.0)** |
 
 ## Setup
 

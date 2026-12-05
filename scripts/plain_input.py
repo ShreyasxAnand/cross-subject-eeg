@@ -119,7 +119,7 @@ def rescore_v1():
 
 def mirror():
     """Evaluation only: every plain_off network on its test trials and on the mirrored trials (the trial mirrored
-    before the checkpoint's own scaler, as results/novel_net/m8_mirror_nets.py did for the aligned networks)."""
+    before the checkpoint's own scaler)."""
     import torch
 
     from eegproj.channels import mirror_index
