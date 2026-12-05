@@ -1,4 +1,4 @@
-"""One training loop shared by every network.
+"""One training loop shared by all of our networks.
 
 Batches are dicts with named slots:
     {"x": trials (batch, chans, times), "y": labels (batch,), "subject": person id (batch,)}
