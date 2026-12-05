@@ -30,7 +30,7 @@ AUG_JOBS = Path("results/jobs/twin/mirror_aug")
 OUT = Path("results/twin")
 V3OFF = Path("results/jobs/adapt_v3/v3_off")
 A_PER_SUBJECT = Path("results/adapt_v3/compare/per_subject_all.csv")   # label A: plain EEGNet on trials 21-200
-M8 = Path("results/novel_net/m8_mirror_preds.csv.gz")
+OFF_JOBS = Path("results/jobs/adapt_v3/v3_off")           # alignment alone: the matched control's runs
 FOLDS = [f"dev{k}" for k in range(6)]
 SEEDS = (0, 1, 2)
 N_REF = 20
@@ -313,8 +313,9 @@ def compare():
     T = pd.concat(tw, ignore_index=True)
     runs = pd.DataFrame(runs)
     runs.to_csv(OUT / "runs.csv", index=False)
-    M = pd.read_csv(M8)                                  # stored v3_off: d and d_mirror per (fold, seed, subject, trial)
-    M["d_tta"] = M.d - M.d_mirror
+    # alignment alone: decision value d of the matched control, per (fold, seed, subject, trial)
+    M = pd.concat([pd.read_csv(OFF_JOBS / f"{f}_seed{s}" / "preds.csv.gz").assign(fold=f, seed=s)
+                   for f in FOLDS for s in SEEDS], ignore_index=True)[["fold", "seed", "subject", "trial", "y", "d"]]
     key = ["fold", "seed", "subject", "trial"]
     J = M.merge(T[key + ["y", "d", "s_sum"]].rename(columns={"d": "d_twin", "y": "y_twin"}), on=key, validate="one_to_one")
     assert len(J) == len(M) == len(T) == 54 * 180 * 3 and (J.y == J.y_twin).all()
@@ -323,8 +324,8 @@ def compare():
     eeg = ps[ps.label == "A"].groupby("subject").acc.mean() * 100
     assert len(eeg) == 54
 
-    off, tta, twin = per_person(J, "d"), per_person(J, "d_tta"), per_person(J, "d_twin")
-    tab = pd.DataFrame({"eegnet": eeg, "v3_off": off, "v3_off_tta": tta, "twin": twin})
+    off, twin = per_person(J, "d"), per_person(J, "d_twin")
+    tab = pd.DataFrame({"eegnet": eeg, "v3_off": off, "twin": twin})
     tab.to_csv(OUT / "per_person.csv")
     say(f"Mirror-twin: {len(runs)} runs; parameters {sorted(runs.parameters.unique())}; validation reproduced {int(runs.val_reproduced.sum())} of {len(runs)}; "
         f"largest |d(x) + d(Px)| {runs.odd_max_abs.max():.1e}; largest one-pass minus two-pass {runs.two_pass_max_abs.max():.1e}; "
@@ -333,39 +334,35 @@ def compare():
     say("Accuracy, trials 21-200 of session 2, 54 people, 3 seeds, 6 dev folds; differences: mean over people [95% bootstrap over people]")
     say(f"  {'arm':44s} {'parameters':>10s} {'accuracy':>9s}   against alignment alone")
     say(f"  {'alignment alone (v3_off, stored)':44s} {2362:10d} {off.mean():8.2f}%")
-    say(f"  {'alignment + test-time mirror (stored networks)':44s} {2362:10d} {tta.mean():8.2f}%   {fmt(tta - off)}")
     say(f"  {'mirror-twin (trained)':44s} {int(runs.parameters.iloc[0]):10d} {twin.mean():8.2f}%   {fmt(twin - off)}")
     say()
     say(f"PRIMARY  twin minus alignment alone: {fmt(twin - off)}  -> {verdict(twin - off)};  people higher {(twin > off).sum()}, lower {(twin < off).sum()}")
-    say(f"twin minus alignment + test-time mirror: {fmt(twin - tta)}  -> {verdict(twin - tta)}")
     say(f"twin minus plain EEGNet ({eeg.mean():.2f}%): {fmt(twin - eeg)}  -> {verdict(twin - eeg)}")
-    say(f"without subject 29: twin minus alignment alone {fmt((twin - off).drop(29))}; twin minus test-time mirror {fmt((twin - tta).drop(29))}")
+    say(f"without subject 29: twin minus alignment alone {fmt((twin - off).drop(29))}")
     ps_seed = lambda col: ((J[col] > 0) == (J.y == 1)).astype(float).groupby([J.seed, J.subject]).mean().groupby("seed").mean() * 100
-    say("per seed, twin minus alignment alone: " + ", ".join(f"{v:+.2f}" for v in (ps_seed("d_twin") - ps_seed("d")).values)
-        + ";  twin minus test-time mirror: " + ", ".join(f"{v:+.2f}" for v in (ps_seed("d_twin") - ps_seed("d_tta")).values))
+    say("per seed, twin minus alignment alone: " + ", ".join(f"{v:+.2f}" for v in (ps_seed("d_twin") - ps_seed("d")).values))
     pf = lambda col: ((J[col] > 0) == (J.y == 1)).astype(float).groupby([J.fold, J.subject]).mean().groupby("fold").mean() * 100
     say("per fold, twin minus alignment alone: " + ", ".join(f"{k} {v:+.2f}" for k, v in (pf("d_twin") - pf("d")).items()))
     for cls, name in ((0, "left"), (1, "right")):
         q = J[J.y == cls]
-        say(f"  {name}-hand trials: alignment alone {per_person(q, 'd').mean():.2f}, test-time mirror {per_person(q, 'd_tta').mean():.2f}, twin {per_person(q, 'd_twin').mean():.2f}")
+        say(f"  {name}-hand trials: alignment alone {per_person(q, 'd').mean():.2f}, twin {per_person(q, 'd_twin').mean():.2f}")
     auc = lambda col: J.groupby(["subject", "seed"]).apply(lambda q: roc_auc_score(q.y, q[col]) * 100).groupby("subject").mean()
-    a_off, a_tta, a_tw, a_sym = auc("d"), auc("d_tta"), auc("d_twin"), auc("s_sum")
-    say(f"AUC per person: alignment alone {a_off.mean():.2f}, test-time mirror {a_tta.mean():.2f}, twin {a_tw.mean():.2f} (twin minus alignment alone {fmt(a_tw - a_off)}; "
-        f"minus test-time mirror {fmt(a_tw - a_tta)})")
+    a_off, a_tw, a_sym = auc("d"), auc("d_twin"), auc("s_sum")
+    say(f"AUC per person: alignment alone {a_off.mean():.2f}, twin {a_tw.mean():.2f} (twin minus alignment alone {fmt(a_tw - a_off)})")
     say(f"symmetric part of the trained twin (sum of the two streams' scores): AUC {a_sym.mean():.2f}, mean |AUC - 50| {np.abs(a_sym - 50).mean():.2f}, accuracy of its sign {per_person(J, 's_sum').mean():.2f}%")
     # committees of the three seeds
-    W = J.pivot_table(index=["subject", "trial", "y"], columns="seed", values=["d", "d_tta", "d_twin"]).reset_index()
+    W = J.pivot_table(index=["subject", "trial", "y"], columns="seed", values=["d", "d_twin"]).reset_index()
     yy, sub = (W["y"] == 1).values, W["subject"].values
     z = lambda name: np.mean([W[(name, s)].values / J[J.seed == s][name].std() for s in SEEDS], axis=0)
     c = lambda v: pd.Series(((v > 0) == yy).astype(float)).groupby(sub).mean() * 100
-    say(f"three seeds averaged: alignment alone {c(z('d')).mean():.2f}, test-time mirror {c(z('d_tta')).mean():.2f}, twin {c(z('d_twin')).mean():.2f} "
-        f"(twin minus test-time mirror {fmt(c(z('d_twin')) - c(z('d_tta')))})")
+    say(f"three seeds averaged: alignment alone {c(z('d')).mean():.2f}, twin {c(z('d_twin')).mean():.2f} "
+        f"(twin minus alignment alone {fmt(c(z('d_twin')) - c(z('d')))})")
 
     # overlap with the label-free threshold
     say()
     say("Label-free threshold on top (per person; both use the sessions' 50/50 balance):")
     res = {}
-    for col, name in (("d", "alignment alone"), ("d_tta", "test-time mirror"), ("d_twin", "twin")):
+    for col, name in (("d", "alignment alone"), ("d_twin", "twin")):
         g = J.groupby(["fold", "seed", "subject"])[col]            # J is sorted by fold, seed, subject, trial
         J[col + "_med"] = J[col] - g.transform("median")
         J[col + "_run"] = J[col] - g.transform(lambda v: run_median(v.values))
@@ -375,7 +372,7 @@ def compare():
     for k, lab in ((1, "median threshold"), (2, "causal running median")):
         base = res["alignment alone"][0]
         g_thr = res["alignment alone"][k] - base
-        for name in ("test-time mirror", "twin"):
+        for name in ("twin",):
             g_mir = res[name][0] - base
             g_both = res[name][k] - base
             say(f"  {lab}, {name}: mirror alone {g_mir.mean():+.2f}, threshold alone {g_thr.mean():+.2f}, both {g_both.mean():+.2f}; "
@@ -394,8 +391,7 @@ def compare():
         say(f"  mirror_aug + test-time mirror: {aug_tta.mean():.2f}%   against alignment alone {fmt(aug_tta - off)}")
         say(f"  twin minus mirror_aug as it is: {fmt(twin - aug)}  -> {verdict(twin - aug)}")
         say(f"  twin minus mirror_aug + test-time mirror: {fmt(twin - aug_tta)}  -> {verdict(twin - aug_tta)}")
-        say(f"  mirror_aug: correlation of d(x) with -d(Px) {np.mean([np.corrcoef(g.d, -g.d_mirror)[0, 1] for _, g in G.groupby(['fold', 'seed'])]):.3f} "
-            f"(stored v3_off: {np.mean([np.corrcoef(g.d, -g.d_mirror)[0, 1] for _, g in M.groupby(['fold', 'seed'])]):.3f})")
+        say(f"  mirror_aug: correlation of d(x) with -d(Px) {np.mean([np.corrcoef(g.d, -g.d_mirror)[0, 1] for _, g in G.groupby(['fold', 'seed'])]):.3f}")
     (OUT / "compare.log").write_text("\n".join(lines) + "\n")
     J.to_csv(OUT / "per_trial.csv.gz", index=False)
 
