@@ -1,4 +1,4 @@
-"""Mirror-twin EEGNet. Pre-registered.
+"""Mirror-twin EEGNet.
 
     python -m scripts.run_jobs run --name twin --arms twin --folds dev0-dev5 --seeds 0-2 --l-freq 5.0 --parallel 3
     python -m scripts.twin smoke --fold dev0 --seed 0 --epochs 3 --out <dir>     # run time and memory only
@@ -91,7 +91,7 @@ def score_test(model, data: dict, device) -> pd.DataFrame:
 def train_twin(fold_name: str, seed: int, l_freq: float, out: Path, cache_dir: str = "cache",
                epochs: int | None = None, plain: bool = False, hp: dict | None = None):
     """plain True: arm `plain_twin` : the same run with no whitening.
-    hp: hyperparameter overrides (eegproj.train.split_hp; scripts/hp_search.py). None: the pre-registered run."""
+    hp: hyperparameter overrides (eegproj.train.split_hp; scripts/hp_search.py). None: the default run."""
     import torch
 
     from eegproj.checkpoint import save_checkpoint
@@ -108,7 +108,7 @@ def train_twin(fold_name: str, seed: int, l_freq: float, out: Path, cache_dir: s
     t_start = time.time()
     out = Path(out)
     if l_freq != 5.0:
-        raise SystemExit(f"the mirror-twin run is pre-registered at l_freq 5.0; got {l_freq}")
+        raise SystemExit(f"the mirror-twin run is fixed at l_freq 5.0; got {l_freq}")
     pre = PreprocConfig(l_freq=l_freq)
     fold = {f.name: f for f in dev_folds(ALL_SUBJECTS, n_val=5)}[fold_name]
     device = get_device()
@@ -189,7 +189,7 @@ def train_aug(fold_name: str, seed: int, l_freq: float, out: Path, cache_dir: st
     t_start = time.time()
     out = Path(out)
     if l_freq != 5.0:
-        raise SystemExit(f"the mirror-twin run is pre-registered at l_freq 5.0; got {l_freq}")
+        raise SystemExit(f"the mirror-twin run is fixed at l_freq 5.0; got {l_freq}")
     pre = PreprocConfig(l_freq=l_freq)
     fold = {f.name: f for f in dev_folds(ALL_SUBJECTS, n_val=5)}[fold_name]
     device = get_device()

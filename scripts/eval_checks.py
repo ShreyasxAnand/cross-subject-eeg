@@ -1,5 +1,4 @@
 """Cheap checks: evaluation only, existing checkpoints, no training.
-Pre-registered.
 
     python -m scripts.eval_checks run         # per-trial predictions -> results/cheap_eval/preds_<fold>.csv.gz
     python -m scripts.eval_checks analyse     # reproduction checks, arms table, comparisons -> results/cheap_eval/

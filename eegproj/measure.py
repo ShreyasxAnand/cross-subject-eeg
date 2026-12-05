@@ -1,4 +1,4 @@
-"""Measure the dials on a person's recordings (guide, Stage 3 reality check).
+"""Measure the dials on a person's recordings.
 
 Works on one session in the loader's format, real or fake:
     rhythm speed and noise slope   from the resting spectrum (specparam / FOOOF)

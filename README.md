@@ -13,14 +13,16 @@ whitened with their own unlabelled trials. ★ marks our novel network. Gains ar
 | network | plain input | aligned input |
 |---|---|---|
 | EEGNet (baseline) | 71.4 | 77.0 |
-| Adapt v1 | 71.1 (−0.5) | – |
-| Adapt-M | 71.5 (−0.1) | – |
+| Adapt v1 ² | 71.1 (−0.5) | – |
+| Adapt-M ² | 71.5 (−0.1) | – |
 | Adapt v2 ¹ | – | 74.9 (+0.3) |
 | Erase ¹ | – | 73.8 (−0.75) |
 | Adapt v3 | 74.1 (+2.7) | 77.2 (+0.2) |
 | ★ **Mirror-twin** | **75.0 (+3.6)** | **78.1 (+1.15)** |
 
 ¹ Aligned with the first 20 trials only; EEGNet on that input scores 74.5.
+
+² Gain is against the EEGNet runs trained alongside these networks, which score 71.6.
 
 **Dreyer2023 (87 people, held-out test: same networks, no retraining)**
 
@@ -44,8 +46,9 @@ python -m pytest -q        # synthetic data, no download needed
 eegproj/          data loading, folds, training loop, simulator
 eegproj/models/   EEGNet backbone, Adapt v1-v3, Adapt-M (dial_adapt), Erase, mirror-twin
 scripts/          training batches, evaluation, comparisons
+analysis/         error analysis behind the report's discussion
 tests/            unit tests
-results/          two input files the code reads; every run writes its outputs here
+results/          one input file (dial_adapt/dials.csv); every run writes its outputs here
 ```
 
 ## Data
@@ -135,8 +138,62 @@ python -m scripts.dreyer_test analyse
 python -m scripts.plain_input dreyer
 python -m scripts.plain_input dreyer-analyse
 
-# Hyperparameter search
-python -m scripts.hp_search one --arm twin --fold dev0 --seed 0 --hp '{"lr": 0.003}' --out runs/twin_lr3e-3
+# Hyperparameter search: two search stages on three folds, chosen on the validation people,
+# then the chosen settings against the defaults on the test people
+python -m scripts.hp_search run --stage scripts/hp_stages/stage1.json --folds dev0,dev2,dev4 --seeds 0
+python -m scripts.hp_search summary --stage scripts/hp_stages/stage1.json --folds dev0,dev2,dev4 --seeds 0
+python -m scripts.hp_search run --stage scripts/hp_stages/stage2.json --folds dev0,dev2,dev4 --seeds 0
+python -m scripts.hp_search run --stage scripts/hp_stages/stage2c.json --folds dev0,dev2,dev4 --seeds 0
+python -m scripts.hp_search summary --stage scripts/hp_stages/stage2.json --base-stage scripts/hp_stages/stage1.json --folds dev0,dev2,dev4 --seeds 0
+python -m scripts.hp_search run --stage scripts/hp_stages/stage2.json --folds dev1,dev3,dev5 --seeds 0
+python -m scripts.hp_search run --stage scripts/hp_stages/stage2c.json --folds dev1,dev3,dev5 --seeds 0
+python -m scripts.hp_search confirm --chosen '{"v3_off":"lr3e-3","v3":"anneal40","twin":"lr1e-2"}' --seeds 0
+```
+
+### Error analysis
+
+These read the Adapt v3 batch's stored predictions and the 5 Hz cache; outputs go to `results/analysis/`.
+
+```bash
+python -m analysis.error_breakdown       # errors by person: 22 of 54 below 75%, 66% of all errors
+python -m analysis.own_label_decoders    # classical decoders trained on each person's own labels
+python -m analysis.rest_vs_task          # between-person spread removed by a rest or a task reference
+```
+
+### Simulator
+
+The dial test scores synthetic people with the frozen EEGNet baseline networks, changing one property at a
+time. Its report prints the first dial test (0.5 Hz high-pass) alongside, so that one is run first.
+
+```bash
+# extra caches: long window at 5 Hz, and the 0.5 Hz cache
+python -m scripts.data_build_cache --l-freq 5.0 --tmin -1.5 --tmax 3.5
+python -m scripts.data_build_cache --l-freq 0.5
+
+# first dial test (0.5 Hz networks)
+python main.py baseline --model eegnet --folds dev --name eegnet_dev
+python main.py dialtest --name dialtest_eegnet
+python main.py reality --name reality_eegnet
+
+# simulator fits for the 5 Hz networks
+python -m scripts.sim_scorecard --ckpt results/eegnet_dev_hp5 --root results/hp5 fake baseline --name B0_baseline
+python -m scripts.sim_scorecard --ckpt results/eegnet_dev_hp5 --root results/hp5 calibrate_onset
+
+# dial test (falls of 25, 21 and 17 points) and the same properties measured on real people
+for d in mu_freq erd_depth erd_onset noise_slope gain_sd; do
+    python -m scripts.sim_dial_test sweep --dial $d --l-freq 5.0
+done
+python -m scripts.sim_dial_test fake --l-freq 5.0
+python -m scripts.sim_dial_test real --l-freq 5.0
+python -m scripts.sim_dial_test report
+
+# EEGNet with synthetic people added to training (-2.5 points)
+for a in orig fixed; do
+    python -m scripts.sim_fake_training gen --arm $a
+    for k in 0 1 2 3 4 5; do python -m scripts.sim_fake_training train --arm $a --fold dev$k; done
+    python -m scripts.sim_fake_training collect --arm $a
+done
+python -m scripts.sim_fake_training compare
 ```
 
 Add `--parallel 3` to a `run_jobs run` command to train three jobs at once (needs NVIDIA MPS).

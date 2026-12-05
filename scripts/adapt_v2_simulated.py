@@ -1,4 +1,4 @@
-"""Answer key for Adapt v2 (pre-registered). No training.
+"""Answer key for Adapt v2. No training.
 The gain-spread sweep of the earlier answer key (frozen simulator: B2u + B1, B2u fitted per fold; 10 fake people
 per value, seeds 0-9, 200 trials + 60 s rest; gain_sd 0-0.3; other dials typical; drop depth 0.5 and 0.2), scored
 by A (EEGNet), arm 2 (EEGNet + alignment from the first 20 trials) and Adapt v2, 18 networks each.
@@ -26,7 +26,7 @@ NETS = {"A": Path("results/jobs/adapt/real"), "R2": Path("results/jobs/adapt_v2/
         "V2": Path("results/jobs/adapt_v2/adapt2")}
 OUT = Path("results/adapt_v2/answer_key")
 N_BOOT = 2000
-PAIRS = [("V2", "A"), ("R2", "A"), ("V2", "R2")]          # first = pre-registered primary comparison
+PAIRS = [("V2", "A"), ("R2", "A"), ("V2", "R2")]          # first = planned primary comparison
 
 
 def load_nets(device) -> dict:

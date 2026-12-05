@@ -1,6 +1,6 @@
 """Cross-subject splits and fold-safe normalisation.
 
-Protocol (guide, Stage 1): train on the other people's session 1, test on the
+Protocol: train on the other people's session 1, test on the
 held-out people's session 2, so every test is a new person and a new day.
 
 - Development folds: 6 groups of 9 people (fixed seed), used while building.

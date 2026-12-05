@@ -1,0 +1,4 @@
+[
+ {"tag": "lr1e-2", "arms": ["twin"], "hp": {"lr": 0.01}},
+ {"tag": "lr3e-2", "arms": ["twin"], "hp": {"lr": 0.03}}
+]

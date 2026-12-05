@@ -1,4 +1,4 @@
-"""POST HOC, evaluation only (not pre-registered): oracle networks (true / shuffled arms) scored on the 60 test fakes
+"""Post hoc, evaluation only: oracle networks (true / shuffled arms) scored on the 60 test fakes
 with different test-time dials. No training. Output: results/dial_adapt/oracle/posthoc_eval.csv"""
 import json
 import sys

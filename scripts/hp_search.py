@@ -1,9 +1,9 @@
-"""Hyperparameter search for Adapt v3, the mirror-twin and their shared control (pre-registered).
+"""Hyperparameter search for Adapt v3, the mirror-twin and their shared control.
 
-    python -m scripts.hp_search run --stage results/jobs/hp/stage1.json --folds dev0,dev2,dev4 --seeds 0 --parallel 3
+    python -m scripts.hp_search run --stage scripts/hp_stages/stage1.json --folds dev0,dev2,dev4 --seeds 0 --parallel 3
     python -m scripts.hp_search one --arm twin --fold dev0 --seed 0 --hp '{"lr": 0.003}' --out <dir>
-    python -m scripts.hp_search summary --stage results/jobs/hp/stage1.json --folds dev0,dev2,dev4 --seeds 0
-    python -m scripts.hp_search curves --stage results/jobs/hp/stage1.json --folds dev0,dev2,dev4 --seeds 0 --name lr
+    python -m scripts.hp_search summary --stage scripts/hp_stages/stage1.json --folds dev0,dev2,dev4 --seeds 0
+    python -m scripts.hp_search curves --stage scripts/hp_stages/stage1.json --folds dev0,dev2,dev4 --seeds 0 --name lr
     python -m scripts.hp_search confirm          # tuned against default on the test people -> results/hp/confirm/
 
 Arms (aligned input, exactly the stored runs' data): `v3_off` (EEGNet + alignment, the control), `v3` (Adapt v3),

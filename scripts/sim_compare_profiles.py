@@ -1,4 +1,4 @@
-"""Side-by-side band-shuffle profiles, real vs fake people (A3 rule, pre-registered).
+"""Side-by-side band-shuffle profiles, real vs fake people.
 
 share(band) = (unshuffled - across-shuffled) / (unshuffled - 0.5), on per-person accuracy (mean over the
 networks that scored the person), population level. 95% intervals: bootstrap over people (2000

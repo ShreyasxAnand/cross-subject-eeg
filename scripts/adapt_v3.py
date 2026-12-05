@@ -1,4 +1,4 @@
-"""Adapt v3. Pre-registered.
+"""Adapt v3.
 
     python -m scripts.run_jobs run --name adapt_v3 --arms v3_off,v3,v3_band --folds dev0-dev5 --seeds 0-2 \
         --l-freq 5.0 --parallel 3
@@ -207,7 +207,7 @@ def per_subject(df: pd.DataFrame, extra: dict) -> pd.DataFrame:
 
 def train_v3(arm: str, fold_name: str, seed: int, l_freq: float, out: Path, cache_dir: str = "cache",
              epochs: int | None = None, hp: dict | None = None):
-    """hp: hyperparameter overrides (eegproj.train.split_hp; scripts/hp_search.py). None: the pre-registered run."""
+    """hp: hyperparameter overrides (eegproj.train.split_hp; scripts/hp_search.py). None: the default run."""
     import torch
 
     from eegproj.checkpoint import save_checkpoint
@@ -223,7 +223,7 @@ def train_v3(arm: str, fold_name: str, seed: int, l_freq: float, out: Path, cach
     t_start = time.time()
     out = Path(out)
     if l_freq != 5.0:
-        raise SystemExit(f"Adapt v3 is pre-registered at l_freq 5.0; got {l_freq}")
+        raise SystemExit(f"Adapt v3 is fixed at l_freq 5.0; got {l_freq}")
     if arm not in ARMS and arm not in PLAIN:
         raise SystemExit(f"unknown arm {arm}; arms are {ARMS + tuple(PLAIN)}")
     plain = arm in PLAIN                           # plain-input batch: the base arm with no whitening

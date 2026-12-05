@@ -1,0 +1,28 @@
+[
+ {
+  "tag": "base",
+  "hp": {},
+  "label": "default: lr 1e-3, 100-epoch cosine"
+ },
+ {
+  "tag": "lr3e-4",
+  "hp": {
+   "lr": 0.0003
+  },
+  "label": "learning rate 3e-4"
+ },
+ {
+  "tag": "lr3e-3",
+  "hp": {
+   "lr": 0.003
+  },
+  "label": "learning rate 3e-3"
+ },
+ {
+  "tag": "lr1e-2",
+  "hp": {
+   "lr": 0.01
+  },
+  "label": "learning rate 1e-2"
+ }
+]

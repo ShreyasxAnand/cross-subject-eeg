@@ -17,8 +17,7 @@ Differences from PySimMIBCI, all needed by the project guide:
     and then the output is identical to the mu-only simulator.
 
 Nothing here reads OpenBMI or Dreyer2023 data. Dial ranges are broad
-literature-style values, so fake people are safe to reuse in every fold
-(guide, leakage rules).
+literature-style values, so fake people are safe to reuse in every fold.
 
 Output matches `eegproj.data.load_subject` for one session:
     X (n_trials, n_chans, n_times) float32 µV, y (0 = left, 1 = right),

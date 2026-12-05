@@ -1,4 +1,4 @@
-"""Whitening per band (Adapt v3, arm `v3_band`; pre-registered).
+"""Whitening per band (Adapt v3, arm `v3_band`).
 
 A trial is split into bands that sum to the trial exactly: the FFT of the reflect-padded trial is multiplied by
 weights that add up to 1 at every frequency (raised-cosine crossovers), and each product is transformed back and

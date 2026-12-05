@@ -1,4 +1,4 @@
-"""Erase. Pre-registered.
+"""Erase.
 
     python -m scripts.run_jobs run --name erase --arms erase_p,erase_r --folds dev0-dev5 --seeds 0-2 --l-freq 5.0 \
         --parallel 3
@@ -52,7 +52,7 @@ def train_erase(arm: str, fold_name: str, seed: int, l_freq: float, out: Path, c
     t_start = time.time()
     out = Path(out)
     if l_freq != 5.0:
-        raise SystemExit(f"Erase is pre-registered at l_freq 5.0; got {l_freq}")
+        raise SystemExit(f"Erase is fixed at l_freq 5.0; got {l_freq}")
     pre = PreprocConfig(l_freq=l_freq)
     fold = {f.name: f for f in dev_folds(ALL_SUBJECTS, n_val=5)}[fold_name]
 

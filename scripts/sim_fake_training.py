@@ -1,4 +1,4 @@
-"""Quick test: does training on fake people help EEGNet decode real people? (pre-registered).
+"""Quick test: does training on fake people help EEGNet decode real people?
 Single seed, 6 dev folds, l_freq 5.0 (from the 5 Hz checkpoints, passed explicitly; defaults unchanged).
 
 Arms:

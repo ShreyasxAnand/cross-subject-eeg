@@ -1,4 +1,4 @@
-"""Apply the pre-registered C rule.
+"""Apply the planned C rule.
 
 C passes iff
   - every included flag's target still improves: distance <= 0.75 x baseline with the 95% interval of

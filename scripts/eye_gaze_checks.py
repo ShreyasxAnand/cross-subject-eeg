@@ -1,4 +1,4 @@
-"""Stage 1 at 5 Hz: is the eye-movement shortcut gone? (pre-registered)
+"""Stage 1 at 5 Hz: is the eye-movement shortcut gone?
 
 Real people only (session 2); each dev-fold network scores its own 9 test people with its training
 scaler, as in Stage 1. Nothing is trained or tuned; the HEOG regression coefficients are fitted per
@@ -183,7 +183,7 @@ def heog_versions(X: np.ndarray, H: np.ndarray, y: np.ndarray) -> tuple[dict, np
 
     own       X_c - b_c (H - mean(H)), b_c least squares over all trials and samples (no labels)
     control   X_c - b_c (H - class mean of H, leave-one-out): the same trial-to-trial HEOG removed, the
-              class-locked mean eye waveform kept (pre-registered)
+              class-locked mean eye waveform kept
     control2  own + b_c (class mean - overall mean, both leave-one-out): adds back only the class-specific
               part of the mean eye waveform (reported only)"""
     X, H = X.astype(np.float64), H.astype(np.float64)

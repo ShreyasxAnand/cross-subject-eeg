@@ -1,4 +1,4 @@
-"""Arms table and pre-registered comparisons for the Adapt v2 run. Every accuracy is on trials 21-200 of the test person's session 2.
+"""Arms table and planned comparisons for the Adapt v2 run. Every accuracy is on trials 21-200 of the test person's session 2.
 
     python -m scripts.adapt_v2_compare --phase 1    # A, B (rescored), arm 1 (ea_rest), arm 2 (ea_first20) + build rule
     python -m scripts.adapt_v2_compare --phase 2    # all arms and comparisons -> results/adapt_v2/compare/

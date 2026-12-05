@@ -1,10 +1,10 @@
-"""Dial-conditioned Adapt. Pre-registered.
+"""Dial-conditioned Adapt.
 
     python -m scripts.adapt_m measure         # dials of all 54 people x 2 sessions -> results/dial_adapt/dials.csv
     python -m scripts.adapt_m reliability     # split-half and between-session -> results/dial_adapt/reliability.*
     python -m scripts.adapt_m simulate        # oracle fake people -> cache/dialoracle/
     python -m scripts.run_jobs run --name dial_adapt --jobs <csv> --l-freq 5.0 --parallel 3
-        arms: dial (arm T, real people, dev folds) and oracle_plain / oracle_true / oracle_shuffled (fold "fakes")
+        arms: dial (real people, dev folds) and oracle_plain / oracle_true / oracle_shuffled (fold "fakes")
     python -m scripts.adapt_m compare         # T vs A, T own vs swapped / average -> results/dial_adapt/compare/
     python -m scripts.adapt_m oracle_report   # oracle comparisons and accuracy along each dial -> .../oracle/
 """
@@ -137,14 +137,14 @@ def reliability():
     print(full.groupby("session")[["mu_freq", "mu_height", "noise_slope"]].describe().T.round(3).to_string())
 
 
-# arm T (real people)
+# the dial arm (real people)
 
 def _std_rows(D, people, session, part):
     return [D[(s, session, part)] for s in people]
 
 
 def train_dial(fold_name: str, seed: int, l_freq: float, out: Path, cache_dir: str = "cache"):
-    """Arm T: EEGNet input pipeline and training exactly as arm `real` (scripts/run_jobs.train_one), plus the dial
+    """The dial arm: EEGNet input pipeline and training exactly as arm `real` (scripts/run_jobs.train_one), plus the dial
     conditioning. Test people scored on trials 21-200 (per_subject.csv); all 200 also stored."""
     import torch
 
@@ -159,7 +159,7 @@ def train_dial(fold_name: str, seed: int, l_freq: float, out: Path, cache_dir: s
     t_start = time.time()
     out = Path(out)
     if l_freq != 5.0:
-        raise SystemExit(f"arm T is pre-registered at l_freq 5.0; got {l_freq}")
+        raise SystemExit(f"the dial arm is fixed at l_freq 5.0; got {l_freq}")
     pre = PreprocConfig(l_freq=l_freq)
     fold = {f.name: f for f in dev_folds(ALL_SUBJECTS, n_val=5)}[fold_name]
     D = load_dials()

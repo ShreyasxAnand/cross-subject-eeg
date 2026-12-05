@@ -1,6 +1,5 @@
 """Realism scorecard: fake people under one simulator variant, measured like real people (B0-B5, C).
-
-Pre-registered. Real people are a fixed reference (all 54,
+Real people are a fixed reference (all 54,
 session 2; a diagnostic, nothing is set from it). Fake people: the 100 realism-check people (seeds
 0-99, `sample_dials`), simulated from 1.5 s before the cue so the drop measures have a baseline; the
 0.5-3.5 s part is byte-identical to the realism check. Where a variant needs a value from real data it
@@ -13,7 +12,7 @@ scores the fake people made with fold k's value.
 
 Other frozen networks : `--ckpt DIR --root DIR` before the subcommand. The
 real reference and the fake people then use that run's preprocessing (from its checkpoints), its accuracy
-and `<root>/A1_real_bands`; everything is written under `<root>`. The defaults give the overnight run.
+and `<root>/A1_real_bands`; everything is written under `<root>`.
 
     python -m scripts.sim_scorecard --ckpt results/eegnet_dev_hp5 --root results/hp5 real
 """
@@ -83,7 +82,7 @@ def real_reference():
     print(df.describe().T.to_string())
 
 
-# Variants (each pre-registered before it is run)
+# Variants (each fixed before it is run)
 
 def _train_people(meta) -> list[int]:
     return list(meta["train"])

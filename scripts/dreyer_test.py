@@ -1,5 +1,5 @@
 """Held-out test on Dreyer2023.
-Pre-registered before any Dreyer signal was loaded. No training.
+Fixed before any Dreyer signal was loaded. No training.
 
     python -m scripts.dreyer_test preprocess     # one subject at a time -> cache/dreyer/, results/dreyer2023/preprocess.csv
     python -m scripts.dreyer_test score          # every dev-fold network of each method -> results/dreyer2023/scores.csv
@@ -120,7 +120,7 @@ def predict_method(lab, model, scaler, meta, X, device) -> np.ndarray:
                  np.float32)) / np.asarray(meta["ref_std"], np.float32)
             batch["feats"] = torch.from_numpy(f.astype(np.float32)).to(device)[None].expand(len(Xs), -1, -1)
     if lab == "T":
-        raise SystemExit("arm T needs Dreyer rest dials; only scored if it beat A (it did not)")
+        raise SystemExit("the dial arm needs Dreyer rest dials; only scored if it beat A (it did not)")
     batch["x"] = torch.from_numpy(scaler.transform(Xs)).to(device)
     batch["subject"] = torch.zeros(len(Xs), dtype=torch.long, device=device)
     with torch.no_grad():

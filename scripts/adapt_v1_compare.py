@@ -1,4 +1,4 @@
-"""Arms table and pre-registered comparisons for the Adapt batch.
+"""Arms table and planned comparisons for the Adapt batch.
 
     python -m scripts.adapt_v1_compare            # reads results/jobs/adapt, writes results/adapt/compare/
 
@@ -50,7 +50,7 @@ def person_table(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def compare(t: pd.DataFrame, a: str, b: str, rng=None) -> dict:
-    """rng None: a fresh numpy generator with seed 0 for this comparison (the pre-registered "numpy seed 0").
+    """rng None: a fresh numpy generator with seed 0 for this comparison (numpy seed 0 throughout).
     Differences are rounded to 1e-9 points before counting people higher / lower / equal (float ties)."""
     rng = np.random.default_rng(0) if rng is None else rng
     d = np.round((t[a] - t[b]).values * 100, 9)

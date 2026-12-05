@@ -1,4 +1,4 @@
-"""Stage 3 rerun with the 5 Hz networks and the frozen simulator (pre-registered).
+"""Stage 3 rerun with the 5 Hz networks and the frozen simulator.
 
 Frozen simulator: sim.py with `combo:common_fold_unitgain+filter_mne` (B2u + B1), everything else off. B2u is
 fitted per fold on that fold's training people (session 1), so fold k's network scores fold k's version of every

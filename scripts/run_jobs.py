@@ -21,7 +21,7 @@ Arms of the Adapt v3 run (scripts/adapt_v3.py; whitened input, running reference
   v3               + a reader of the recording's own unlabelled trials (eegproj/models/adapt3.py)
   v3_band          v3 with whitening per band (eegproj/bands.py)
 Arms of the dial-conditioned Adapt run (scripts/adapt_m.py):
-  dial             arm T: EEGNet input pipeline as `real`, conditioned on measured rest dials (eegproj/dials.py)
+  dial             EEGNet input pipeline as `real`, conditioned on measured rest dials (eegproj/dials.py)
   oracle_plain / oracle_true / oracle_shuffled   fake people only (--fold fakes): EEGNet; the dial conditioning
                    fed true dials; fed dials deranged between fakes
 Arms of the Adapt comparison (Stage 4; real people only):
@@ -61,7 +61,7 @@ TWIN_ARMS = ("twin", "mirror_aug")                               # mirror-twin E
 PLAIN_ARMS = ("plain_off", "plain_v3", "plain_twin")             # plain-input batch: no whitening
 ARMS = (("real", "orig", "fixed", "ea", "reststd", "adapt_off", "adapt") + V2_ARMS + DIAL_ARMS + ERASE_ARMS
         + V3_ARMS + TWIN_ARMS + PLAIN_ARMS)
-SIGMA_MIX = 0.1                      # Adapt v2 mixing strength: M = I + SIGMA_MIX * N (pre-registered, not tuned)
+SIGMA_MIX = 0.1                      # Adapt v2 mixing strength: M = I + SIGMA_MIX * N (fixed in advance, not tuned)
 _ONE_EXTRA: list[str] = []           # extra arguments `run` passes to every `one` (e.g. --ref)
 ADAPT_ARMS = ("adapt_off", "adapt")
 FAKE_ARMS = ("orig", "fixed")
@@ -301,7 +301,7 @@ def train_one_v2(arm: str, fold_name: str, seed: int, l_freq: float, out: Path, 
     Alignment input stage: trials whitened with R^(-1/2) of the person's own reference of the same session:
       ea_rest       the 60 s rest recording
       ea_first20    the first 20 trials (unlabelled)
-      adapt2        `ref` (first20 unless the pre-registered rule picked rest), + Adapt v2 conditioning on the
+      adapt2        `ref` (first20 unless the planned rule picked rest), + Adapt v2 conditioning on the
                     aligned, scaled reference and random spatial mixing in training (eegproj/models/adapt2.py)
       adapt2_const  as adapt2, but the conditioning reads the training people's average reference for everyone
                     (the person's own reference still sets the alignment)
@@ -461,7 +461,7 @@ def main():
         elif args.arm in TWIN_ARMS:             # scripts/twin.py: mirror-twin EEGNet on the v3_off input
             from scripts.twin import train_aug, train_twin
             (train_twin if args.arm == "twin" else train_aug)(args.fold, args.seed, args.l_freq, Path(args.out))
-        elif args.arm == "dial":                # scripts/adapt_m.py: arm T (real people, dev folds)
+        elif args.arm == "dial":                # scripts/adapt_m.py: the dial arm (real people, dev folds)
             from scripts.adapt_m import train_dial
             train_dial(args.fold, args.seed, args.l_freq, Path(args.out))
         elif args.arm in DIAL_ARMS:             # oracle arms: fake people only (fold "fakes")

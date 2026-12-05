@@ -1,4 +1,4 @@
-"""Pre-registered look-don't-tune check: is the simulated beta bump the right size and place?
+"""Look-don't-tune check: is the simulated beta bump the right size and place?
 
 Criterion fixed before this script was run. Compares resting
 spectra at C3 (plain and Laplacian) of
@@ -138,7 +138,7 @@ def main():
         ax.set_title("Laplacian C3, people with a 14–30 Hz peak (bars: quartiles)", fontsize=10)
     for ax in axes.ravel():
         ax.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("Beta check (pre-registered, look-don't-tune): "
+    fig.suptitle("Beta check (look, don't tune): "
                  + ("PASS" if verdict["PASS"] else "FAIL — " + ", ".join(k for k, v in verdict.items()
                                                                            if k != "PASS" and not v)),
                  fontsize=12)

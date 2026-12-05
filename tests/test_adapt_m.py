@@ -1,4 +1,4 @@
-"""Dial-conditioned Adapt: dials, standardiser, model, table, oracle helpers, arm T end to end."""
+"""Dial-conditioned Adapt: dials, standardiser, model, table, oracle helpers, the dial arm end to end."""
 import json
 
 import numpy as np

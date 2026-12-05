@@ -1,4 +1,4 @@
-"""Answer key for the Adapt comparison (pre-registered). No training: fake people from the frozen simulator (B2u + B1, the Stage 3 rerun's
+"""Answer key for the Adapt comparison. No training: fake people from the frozen simulator (B2u + B1, the Stage 3 rerun's
 `combo:common_fold_unitgain+filter_mne`; B2u fitted per fold on that fold's training people) with 60 s rest,
 swept in rhythm speed (mu_freq) and gain spread (gain_sd) at drop depth 0.5 and 0.2, scored by the batch's
 A (EEGNet, arm real) and D (Adapt, arm adapt) networks, 6 folds x 3 seeds each. Fold k's networks score fold k's
@@ -132,7 +132,7 @@ def report():
         pa = df.pivot(index="repeat", columns="value", values="acc_real")
         pd_ = df.pivot(index="repeat", columns="value", values="acc_adapt")
         fa, fd = falls(pa, pd_, pa.index.values)
-        rng = np.random.default_rng(0)                    # numpy seed 0 for each comparison (pre-registration)
+        rng = np.random.default_rng(0)                    # numpy seed 0 for each comparison
         boot = np.array([falls(pa, pd_, rng.choice(pa.index.values, len(pa))) for _ in range(N_BOOT)])
         diff = boot[:, 1] - boot[:, 0]
         lo, hi = np.percentile(diff, [2.5, 97.5])

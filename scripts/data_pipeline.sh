@@ -1,5 +1,5 @@
 #!/bin/bash
-# Unattended Stage 1 run: download OpenBMI, build the cache, smoke test, dev-fold baselines.
+# Baseline pipeline: download OpenBMI, build the cache, smoke test, dev-fold baselines.
 # Run from anywhere, ideally inside tmux (about 2.5 h on one A10G): bash scripts/data_pipeline.sh
 # Progress: results/pipeline.log. Already-downloaded and already-cached subjects are skipped.
 cd "$(dirname "$0")/.."

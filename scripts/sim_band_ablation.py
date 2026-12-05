@@ -1,4 +1,4 @@
-"""Pre-registered real-data band test: do the frozen Stage 1 EEGNets use beta on real people?
+"""Real-data band test: do the frozen Stage 1 EEGNets use beta on real people?
 
 Each dev-fold network scores its own test people (session 2, that fold's training scaler), as in
 Stage 1, after one frequency band of every trial has been removed, kept alone, or shuffled

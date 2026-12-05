@@ -1,4 +1,4 @@
-"""Measured dials for the dial-conditioned Adapt network (arm T; pre-registered).
+"""Measured dials for the dial-conditioned Adapt network (arm `dial`).
 
 Per person and session, from the resting recording of the 0.5 Hz high-passed cache (specparam's 3-40 Hz fit breaks
 on 5 Hz data):

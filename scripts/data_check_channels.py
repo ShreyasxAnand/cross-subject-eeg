@@ -1,7 +1,7 @@
 """Recompute the OpenBMI ∩ Dreyer2023 channel overlap from MOABB metadata.
 
 Reads only channel names — no Dreyer2023 data is downloaded or looked at,
-which keeps it untouched for the final test (guide, Stage 7).
+which keeps it untouched for the final test.
 """
 from moabb.datasets import Dreyer2023, Lee2019_MI
 

@@ -1,5 +1,5 @@
 """Rescore the stored A (EEGNet, arm real) and B (EEGNet + Euclidean alignment, arm ea) networks on each test
-person's trials 21-200 only (the trials every Adapt v2 arm is scored on). No retraining. Pre-registered.
+person's trials 21-200 only (the trials every Adapt v2 arm is scored on). No retraining.
 
 B keeps its definition: its alignment reference is the mean covariance of all 200 trials of the test session
 (as trained and as first scored); only the scored trials change.

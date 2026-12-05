@@ -1,4 +1,4 @@
-"""Plain-input batch. Pre-registered.
+"""Plain-input batch.
 
     python -m scripts.run_jobs run --name plain --arms plain_off,plain_twin,plain_v3 --folds dev0-dev5 --seeds 0-2 \
         --l-freq 5.0 --parallel 3
@@ -314,7 +314,7 @@ def dreyer_analyse():
     sc.to_csv(DREYER_OUT / "scores.csv", index=False)
     lines = []
     say = lambda s="": (print(s, flush=True), lines.append(s))
-    old = pd.read_csv("results/dreyer2023/scores.csv")                # the pre-registered final test's stored scores
+    old = pd.read_csv("results/dreyer2023/scores.csv")                # the planned final test's stored scores
     key = ["fold", "seed", "subject"]
     for lab in ("A", "Brun"):
         if lab in set(sc.method):
