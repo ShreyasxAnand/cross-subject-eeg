@@ -1,12 +1,12 @@
 # How can we improve EEGNet? Cross-Subject Motor Imagery Decoding: Person Adaptation, Person Erasure, and Mirror Symmetry
 
-CS230 final project: cross-subject decoding of left- against right-hand motor imagery from EEG (OpenBMI, with a
+CS230 final project: cross-subject decoding of left and right-hand motor imagery from EEG (OpenBMI, with a
 held-out test on Dreyer2023).
 
 ## Results
 
 Accuracy (%), mean of 18 networks (6 folds × 3 seeds); chance is 50%. "Aligned" means each person's trials are
-whitened with their own unlabelled trials. ★ marks our novel network. Gains are against EEGNet on the same input.
+whitened with their own unlabelled trials. Gains are compared against standard EEGNet with the same input.
 
 **OpenBMI (54 people, development folds)**
 
@@ -22,7 +22,7 @@ whitened with their own unlabelled trials. ★ marks our novel network. Gains ar
 
 ¹ Aligned with the first 20 trials only; EEGNet on that input scores 74.5.
 
-**Dreyer2023 (87 people, held-out test: same networks, no retraining)**
+**Dreyer2023 (87 people, not used for training/dev)**
 
 | network | plain input | aligned input |
 |---|---|---|
@@ -87,9 +87,9 @@ python -m scripts.run_jobs one --arm twin --fold dev0 --seed 0 --l-freq 5.0 --ou
 ## Replicating the reported results
 
 Every reported number is the mean over 6 folds x 3 seeds, scored on trials 21-200 of each test person's second
-session. Train a batch, then run its comparison command, which prints the accuracy table and the paired
-differences with 95% bootstrap intervals. One run takes 4 to 9 minutes on an A10G; a batch resumes where it
-stopped. Run the steps in order (later comparisons read earlier batches).
+session. We train a batch, then run its comparison command, which prints the accuracy table and the paired
+differences with 95% bootstrap intervals. One run took us around 4 to 9 minutes on an A10G. 
+Run the steps in order to replicate our results (later comparisons read earlier batches).
 
 ```bash
 # EEGNet baseline networks (used by the simulator steps)
@@ -139,4 +139,4 @@ python -m scripts.plain_input dreyer-analyse
 python -m scripts.hp_search one --arm twin --fold dev0 --seed 0 --hp '{"lr": 0.003}' --out runs/twin_lr3e-3
 ```
 
-Add `--parallel 3` to a `run_jobs run` command to train three jobs at once (needs NVIDIA MPS).
+Add `--parallel 3` to a `run_jobs run` command to train three jobs at once (with NVIDIA MPS).
