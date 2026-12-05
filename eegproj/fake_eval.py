@@ -1,4 +1,4 @@
-"""Score fake people with frozen networks trained on real people (Stages 2 and 3)."""
+"""Score fake people with frozen networks trained on real people"""
 from __future__ import annotations
 
 from pathlib import Path
